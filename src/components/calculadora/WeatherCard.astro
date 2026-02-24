@@ -1,0 +1,328 @@
+---
+// WeatherCard.astro — Componente del clima (Open-Meteo, sin API key)
+---
+
+<div class="weather-card" id="weatherCard">
+  <div class="weather-header">
+    <div class="weather-search">
+      <input type="text" id="cityInput" placeholder="🔍  Buscar ciudad…" autocomplete="off" />
+      <button id="searchBtn" title="Buscar">→</button>
+    </div>
+    <button class="locate-btn" id="locateBtn" title="Usar mi ubicación">📍</button>
+  </div>
+
+  <div class="weather-body" id="weatherBody">
+    <div class="weather-placeholder">
+      <span class="big-icon">🌤️</span>
+      <p>Busca una ciudad o usa<br />tu ubicación actual</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ── WEATHER CARD ── */
+  .weather-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(20px);
+  }
+
+  .weather-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .weather-search {
+    display: flex;
+    flex: 1;
+    background: var(--num-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .weather-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 9px 12px;
+  }
+  .weather-search input::placeholder { color: var(--text-dim); }
+
+  .weather-search button {
+    background: var(--op-bg);
+    border: none;
+    color: #fff;
+    font-size: 1rem;
+    padding: 0 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .weather-search button:hover { background: var(--op-hover); }
+
+  .locate-btn {
+    background: var(--func-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 1.1rem;
+    padding: 9px 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .locate-btn:hover { background: var(--func-hover); transform: scale(1.05); }
+
+  /* ── WEATHER BODY ── */
+  .weather-body {
+    padding: 18px;
+    min-height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .weather-placeholder {
+    text-align: center;
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .weather-placeholder .big-icon { font-size: 2.5rem; }
+  .weather-placeholder p { font-size: 0.82rem; line-height: 1.5; }
+
+  /* ── WEATHER LOADED ── */
+  .weather-info { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+  .weather-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .weather-city    { font-size: 1.1rem; font-weight: 700; }
+  .weather-country { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+
+  .weather-temp-wrap { text-align: right; }
+  .weather-temp {
+    font-size: 2.6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #c4b5fd, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .weather-feels { font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; }
+
+  .weather-desc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    text-transform: capitalize;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .weather-icon-emoji { font-size: 1.4rem; }
+
+  .weather-stats {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .stat        { text-align: center; }
+  .stat-label  { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-val    { font-size: 0.95rem; font-weight: 600; margin-top: 2px; }
+
+  /* loading / error */
+  .weather-loading,
+  .weather-error {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .weather-error { color: #f87171; }
+
+  .spinner {
+    width: 26px;
+    height: 26px;
+    border: 3px solid rgba(124, 58, 237, 0.25);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+  type WmoEntry = { icon: string; desc: string };
+
+  const WMO: Record<number, WmoEntry> = {
+    0:  { icon: '☀️',  desc: 'Despejado' },
+    1:  { icon: '🌤️', desc: 'Mayormente despejado' },
+    2:  { icon: '⛅',  desc: 'Parcialmente nublado' },
+    3:  { icon: '☁️',  desc: 'Nublado' },
+    45: { icon: '🌫️', desc: 'Niebla' },
+    48: { icon: '🌫️', desc: 'Niebla con escarcha' },
+    51: { icon: '🌦️', desc: 'Llovizna ligera' },
+    53: { icon: '🌦️', desc: 'Llovizna moderada' },
+    55: { icon: '🌧️', desc: 'Llovizna intensa' },
+    61: { icon: '🌧️', desc: 'Lluvia ligera' },
+    63: { icon: '🌧️', desc: 'Lluvia moderada' },
+    65: { icon: '🌧️', desc: 'Lluvia intensa' },
+    71: { icon: '🌨️', desc: 'Nieve ligera' },
+    73: { icon: '🌨️', desc: 'Nieve moderada' },
+    75: { icon: '❄️',  desc: 'Nieve intensa' },
+    80: { icon: '🌦️', desc: 'Chubascos ligeros' },
+    81: { icon: '🌧️', desc: 'Chubascos moderados' },
+    82: { icon: '⛈️', desc: 'Chubascos intensos' },
+    95: { icon: '⛈️', desc: 'Tormenta' },
+    96: { icon: '⛈️', desc: 'Tormenta con granizo' },
+    99: { icon: '⛈️', desc: 'Tormenta severa' },
+  };
+
+  const wmo = (code: number): WmoEntry => WMO[code] ?? { icon: '🌡️', desc: 'Desconocido' };
+
+  const weatherBody = document.getElementById('weatherBody')!;
+  const cityInput   = document.getElementById('cityInput')  as HTMLInputElement;
+  const searchBtn   = document.getElementById('searchBtn')!;
+  const locateBtn   = document.getElementById('locateBtn')!;
+
+  function showLoading() {
+    weatherBody.innerHTML = `
+      <div class="weather-loading">
+        <div class="spinner"></div>
+        <span>Obteniendo clima…</span>
+      </div>`;
+  }
+
+  function showError(msg: string) {
+    weatherBody.innerHTML = `
+      <div class="weather-error">
+        <span style="font-size:1.6rem">⚠️</span>
+        <span>${msg}</span>
+      </div>`;
+  }
+
+  interface WeatherData {
+    cityName: string; country: string;
+    temp: number; feelsLike: number;
+    humidity: number; windSpeed: number; code: number;
+  }
+
+  function showWeather({ cityName, country, temp, feelsLike, humidity, windSpeed, code }: WeatherData) {
+    const { icon, desc } = wmo(code);
+    weatherBody.innerHTML = `
+      <div class="weather-info">
+        <div class="weather-top">
+          <div>
+            <div class="weather-city">${cityName}</div>
+            <div class="weather-country">${country}</div>
+          </div>
+          <div class="weather-temp-wrap">
+            <div class="weather-temp">${Math.round(temp)}°C</div>
+            <div class="weather-feels">Sensación ${Math.round(feelsLike)}°C</div>
+          </div>
+        </div>
+        <div class="weather-desc">
+          <span class="weather-icon-emoji">${icon}</span>
+          <span>${desc}</span>
+        </div>
+        <div class="weather-stats">
+          <div class="stat"><div class="stat-label">Humedad</div><div class="stat-val">💧 ${humidity}%</div></div>
+          <div class="stat"><div class="stat-label">Viento</div><div class="stat-val">💨 ${windSpeed} km/h</div></div>
+          <div class="stat"><div class="stat-label">Condición</div><div class="stat-val">${icon}</div></div>
+        </div>
+      </div>`;
+  }
+
+  async function fetchByCoords(lat: number, lon: number, cityName: string, country: string) {
+    showLoading();
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code` +
+        `&timezone=auto`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      const c = data.current;
+      showWeather({
+        cityName, country,
+        temp:      c.temperature_2m,
+        feelsLike: c.apparent_temperature,
+        humidity:  c.relative_humidity_2m,
+        windSpeed: c.wind_speed_10m,
+        code:      c.weather_code,
+      });
+    } catch {
+      showError('No se pudo obtener el clima.');
+    }
+  }
+
+  async function geocodeCity(query: string) {
+    showLoading();
+    try {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=es`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      if (!data.results?.length) { showError('Ciudad no encontrada.'); return; }
+      const loc = data.results[0];
+      await fetchByCoords(loc.latitude, loc.longitude, loc.name, loc.country ?? '');
+    } catch {
+      showError('Error al buscar la ciudad.');
+    }
+  }
+
+  async function fetchByGeolocation() {
+    if (!navigator.geolocation) { showError('Tu navegador no soporta geolocalización.'); return; }
+    showLoading();
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude: lat, longitude: lon } = pos.coords;
+          const geoR = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+          const geoData = await geoR.json();
+          const city    = geoData.address?.city || geoData.address?.town || geoData.address?.village || 'Mi ubicación';
+          const country = geoData.address?.country ?? '';
+          await fetchByCoords(lat, lon, city, country);
+        } catch {
+          showError('No se pudo determinar tu ubicación.');
+        }
+      },
+      () => showError('Permiso de ubicación denegado.')
+    );
+  }
+
+  searchBtn.addEventListener('click', () => {
+    const q = cityInput.value.trim();
+    if (q) geocodeCity(q);
+  });
+
+  cityInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const q = cityInput.value.trim();
+      if (q) geocodeCity(q);
+    }
+  });
+
+  locateBtn.addEventListener('click', fetchByGeolocation);
+</script>

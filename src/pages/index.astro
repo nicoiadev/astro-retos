@@ -1,0 +1,224 @@
+---
+// src/pages/index.astro — Catálogo de retos
+import MainLayout from "../layouts/MainLayout.astro";
+
+const retos = [
+  {
+    slug: "/calculadora",
+    emoji: "🧮",
+    title: "Calculadora + Clima",
+    desc: "Calculadora con historial de expresiones y widget meteorológico en tiempo real.",
+    tags: ["Vanilla JS", "Open-Meteo API", "CSS Grid"],
+    color: "#7c3aed",
+  },
+  {
+    slug: "/chat",
+    emoji: "💬",
+    title: "Chat",
+    desc: "Chat con IA",
+    tags: ["Vanilla JS", "Web API", "CSS Grid", "OpenAI API"],
+    color: "#7c3aed",
+  },
+  {
+    slug: "/reloj",
+    emoji: "⏰",
+    title: "Reloj",
+    desc: "Reloj con hora, fecha y temporizador",
+    tags: ["Vanilla JS", "CSS Grid"],
+    color: "#7c3aed",
+  },
+  {
+    slug: "/landing",
+    emoji: "S",
+    title: "Landing Page",
+    desc: "Salon de belleza, citas, reservas, galeria, etc.",
+    tags: ["Vanilla JS", "CSS Grid", "Web API"],
+    color: "#7c3aed",
+  },
+  // ── Agrega aquí más retos en el futuro ──
+  // { slug: '/reloj', emoji: '⏰', title: 'Reloj', desc: '...', tags: [], color: '#0ea5e9' },
+];
+---
+
+<MainLayout title="Retos JS — Portafolio">
+  <section class="hero">
+    <h1>
+      <span class="gradient-text">Retos JS</span>
+    </h1>
+    <p class="hero-sub">
+      Pequeños proyectos interactivos — cada uno en su propia página
+    </p>
+  </section>
+
+  <section class="grid-section">
+    <div class="retos-grid">
+      {
+        retos.map((r) => (
+          <a
+            href={r.slug}
+            class="reto-card"
+            style={`--card-accent: ${r.color}`}
+          >
+            <div class="card-glow" />
+            <span class="card-emoji">{r.emoji}</span>
+            <h2 class="card-title">{r.title}</h2>
+            <p class="card-desc">{r.desc}</p>
+            <div class="card-tags">
+              {r.tags.map((t) => (
+                <span class="tag">{t}</span>
+              ))}
+            </div>
+            <span class="card-arrow">→</span>
+          </a>
+        ))
+      }
+
+      <!-- Coming soon placeholder -->
+      <div class="reto-card reto-coming">
+        <span class="card-emoji">✨</span>
+        <h2 class="card-title">Próximamente</h2>
+        <p class="card-desc">Más retos en desarrollo…</p>
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .hero {
+    text-align: center;
+    padding: 72px 24px 48px;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #c4b5fd 0%, #7c3aed 50%, #4a3fdb 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .grid-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .retos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .reto-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px 22px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition:
+      transform 0.22s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
+    overflow: hidden;
+  }
+
+  .reto-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(
+      in srgb,
+      var(--card-accent, var(--accent)) 50%,
+      transparent
+    );
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.4),
+      0 0 0 1px
+        color-mix(in srgb, var(--card-accent, var(--accent)) 30%, transparent);
+  }
+
+  .card-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      color-mix(in srgb, var(--card-accent, var(--accent)) 12%, transparent) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .card-emoji {
+    font-size: 2rem;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: rgba(124, 58, 237, 0.15);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    color: #c4b5fd;
+    padding: 3px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .card-arrow {
+    align-self: flex-end;
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    transition:
+      color 0.2s,
+      transform 0.2s;
+  }
+  .reto-card:hover .card-arrow {
+    color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .reto-coming {
+    border-style: dashed;
+    opacity: 0.45;
+    cursor: default;
+  }
+  .reto-coming:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border);
+  }
+</style>

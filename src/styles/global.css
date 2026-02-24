@@ -1,0 +1,65 @@
+/* ─────────────────────────────────────────────────────
+   global.css — Retos Portafolio
+   Tokens, reset y estilos de cuerpo compartidos
+───────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --border: rgba(255, 255, 255, 0.08);
+
+    --num-bg: #1e1e35;
+    --num-hover: #2a2a4a;
+    --op-bg: #4a3fdb;
+    --op-hover: #5a4fff;
+    --func-bg: #2d2d50;
+    --func-hover: #3d3d60;
+    --eq-bg: linear-gradient(135deg, #7c3aed, #4a3fdb);
+    --eq-hover: linear-gradient(135deg, #9d5aff, #6a5fff);
+
+    --text: #f0f0ff;
+    --text-dim: rgba(240, 240, 255, 0.45);
+    --accent: #7c3aed;
+    --accent2: #4a3fdb;
+
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+}
+
+html {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    background-image:
+        radial-gradient(ellipse 70% 50% at 30% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(74, 63, 219, 0.12) 0%, transparent 70%);
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(124, 58, 237, 0.3);
+    border-radius: 99px;
+}
