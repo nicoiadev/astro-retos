@@ -1,0 +1,246 @@
+---
+// Clock.astro — Reloj analógico + digital + fecha
+---
+
+<div class="clock-card">
+    <div class="clock-face" id="clock-face">
+        <!-- Hour markers -->
+        {
+            Array.from({ length: 12 }).map((_, i) => (
+                <div
+                    class={`marker ${i % 3 === 0 ? "marker-major" : ""}`}
+                    style={`--angle: ${i * 30}deg`}
+                />
+            ))
+        }
+        <!-- Minute dots -->
+        {
+            Array.from({ length: 60 }).map(
+                (_, i) =>
+                    i % 5 !== 0 && (
+                        <div
+                            class="marker-dot"
+                            style={`--angle: ${i * 6}deg`}
+                        />
+                    ),
+            )
+        }
+        <div class="hand hand-hour" id="hand-hour"></div>
+        <div class="hand hand-minute" id="hand-minute"></div>
+        <div class="hand hand-second" id="hand-second"></div>
+        <div class="center-dot"></div>
+    </div>
+
+    <div class="digital-display" id="digital-display">00:00:00</div>
+    <div class="date-display" id="date-display">—</div>
+</div>
+
+<style>
+    /* ── CLOCK CARD ── */
+    .clock-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 32px 24px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    .clock-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+            ellipse 80% 60% at 50% 0%,
+            rgba(124, 58, 237, 0.1) 0%,
+            transparent 70%
+        );
+        pointer-events: none;
+    }
+
+    /* ── ANALOG FACE ── */
+    .clock-face {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: var(--surface2);
+        border: 2px solid rgba(255, 255, 255, 0.06);
+        box-shadow:
+            inset 0 2px 20px rgba(0, 0, 0, 0.4),
+            0 0 40px rgba(124, 58, 237, 0.08);
+    }
+
+    /* Hour markers */
+    .marker {
+        position: absolute;
+        width: 2px;
+        height: 10px;
+        background: rgba(240, 240, 255, 0.2);
+        top: 12px;
+        left: 50%;
+        transform-origin: 50% 98px;
+        transform: translateX(-50%) rotate(var(--angle));
+        border-radius: 2px;
+    }
+    .marker-major {
+        height: 16px;
+        width: 3px;
+        background: rgba(240, 240, 255, 0.5);
+        transform-origin: 50% 98px;
+    }
+
+    /* Minute dots */
+    .marker-dot {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        background: rgba(240, 240, 255, 0.1);
+        top: 14px;
+        left: 50%;
+        transform-origin: 50% 96px;
+        transform: translateX(-50%) rotate(var(--angle));
+        border-radius: 50%;
+    }
+
+    /* ── HANDS ── */
+    .hand {
+        position: absolute;
+        bottom: 50%;
+        left: 50%;
+        transform-origin: 50% 100%;
+        transform: translateX(-50%) rotate(0deg);
+        border-radius: 4px;
+    }
+
+    .hand-hour {
+        width: 4px;
+        height: 56px;
+        background: var(--text);
+        z-index: 3;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hand-minute {
+        width: 3px;
+        height: 76px;
+        background: rgba(240, 240, 255, 0.75);
+        z-index: 4;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hand-second {
+        width: 1.5px;
+        height: 84px;
+        background: var(--accent);
+        z-index: 5;
+        box-shadow: 0 0 8px rgba(124, 58, 237, 0.6);
+    }
+
+    .center-dot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+    }
+
+    /* ── DIGITAL DISPLAY ── */
+    .digital-display {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        font-variant-numeric: tabular-nums;
+        background: linear-gradient(135deg, #c4b5fd 0%, #7c3aed 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .date-display {
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        text-transform: capitalize;
+        letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 400px) {
+        .clock-face {
+            width: 180px;
+            height: 180px;
+        }
+        .marker {
+            transform-origin: 50% 78px;
+        }
+        .marker-major {
+            transform-origin: 50% 78px;
+        }
+        .marker-dot {
+            transform-origin: 50% 76px;
+        }
+        .hand-hour {
+            height: 44px;
+        }
+        .hand-minute {
+            height: 60px;
+        }
+        .hand-second {
+            height: 68px;
+        }
+        .digital-display {
+            font-size: 1.6rem;
+        }
+    }
+</style>
+
+<script>
+    const handHour = document.getElementById("hand-hour")!;
+    const handMinute = document.getElementById("hand-minute")!;
+    const handSecond = document.getElementById("hand-second")!;
+    const digitalEl = document.getElementById("digital-display")!;
+    const dateEl = document.getElementById("date-display")!;
+
+    function pad(n: number) {
+        return n.toString().padStart(2, "0");
+    }
+
+    function tick() {
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+        const ms = now.getMilliseconds();
+
+        // Smooth second hand
+        const sDeg = (s + ms / 1000) * 6;
+        const mDeg = m * 6 + s * 0.1;
+        const hDeg = (h % 12) * 30 + m * 0.5;
+
+        handSecond.style.transform = `translateX(-50%) rotate(${sDeg}deg)`;
+        handMinute.style.transform = `translateX(-50%) rotate(${mDeg}deg)`;
+        handHour.style.transform = `translateX(-50%) rotate(${hDeg}deg)`;
+
+        // Digital
+        digitalEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+        // Date
+        dateEl.textContent = now.toLocaleDateString("es-ES", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    }
+
+    tick();
+    setInterval(tick, 50); // smooth second hand
+</script>

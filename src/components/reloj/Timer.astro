@@ -1,0 +1,601 @@
+---
+// Timer.astro — Cronómetro + Cuenta regresiva
+---
+
+<div class="timer-card">
+    <!-- Tabs -->
+    <div class="timer-tabs">
+        <button class="tab active" id="tab-stopwatch" data-tab="stopwatch"
+            >Cronómetro</button
+        >
+        <button class="tab" id="tab-countdown" data-tab="countdown"
+            >Cuenta regresiva</button
+        >
+        <div class="tab-indicator" id="tab-indicator"></div>
+    </div>
+
+    <!-- ═══ STOPWATCH ═══ -->
+    <div class="timer-panel active" id="panel-stopwatch">
+        <div class="ring-wrapper">
+            <svg class="ring" viewBox="0 0 200 200">
+                <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                <circle
+                    class="ring-progress"
+                    id="sw-ring"
+                    cx="100"
+                    cy="100"
+                    r="90"></circle>
+            </svg>
+            <div class="ring-time" id="sw-display">
+                00:00<span class="cs">.00</span>
+            </div>
+        </div>
+        <div class="timer-btns">
+            <button class="tbtn tbtn-secondary" id="sw-reset" disabled
+                >Reiniciar</button
+            >
+            <button class="tbtn tbtn-primary" id="sw-toggle">Iniciar</button>
+        </div>
+    </div>
+
+    <!-- ═══ COUNTDOWN ═══ -->
+    <div class="timer-panel" id="panel-countdown">
+        <!-- Input mode -->
+        <div class="cd-input-wrapper" id="cd-input-wrapper">
+            <div class="cd-inputs">
+                <div class="cd-field">
+                    <button class="cd-arrow" data-field="cd-h" data-dir="up"
+                        >▲</button
+                    >
+                    <input
+                        type="number"
+                        id="cd-h"
+                        class="cd-val"
+                        value="0"
+                        min="0"
+                        max="23"
+                    />
+                    <button class="cd-arrow" data-field="cd-h" data-dir="down"
+                        >▼</button
+                    >
+                    <span class="cd-label">hrs</span>
+                </div>
+                <span class="cd-sep">:</span>
+                <div class="cd-field">
+                    <button class="cd-arrow" data-field="cd-m" data-dir="up"
+                        >▲</button
+                    >
+                    <input
+                        type="number"
+                        id="cd-m"
+                        class="cd-val"
+                        value="5"
+                        min="0"
+                        max="59"
+                    />
+                    <button class="cd-arrow" data-field="cd-m" data-dir="down"
+                        >▼</button
+                    >
+                    <span class="cd-label">min</span>
+                </div>
+                <span class="cd-sep">:</span>
+                <div class="cd-field">
+                    <button class="cd-arrow" data-field="cd-s" data-dir="up"
+                        >▲</button
+                    >
+                    <input
+                        type="number"
+                        id="cd-s"
+                        class="cd-val"
+                        value="0"
+                        min="0"
+                        max="59"
+                    />
+                    <button class="cd-arrow" data-field="cd-s" data-dir="down"
+                        >▼</button
+                    >
+                    <span class="cd-label">seg</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Running mode -->
+        <div
+            class="ring-wrapper cd-running-wrapper"
+            id="cd-running-wrapper"
+            style="display:none"
+        >
+            <svg class="ring" viewBox="0 0 200 200">
+                <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+                <circle
+                    class="ring-progress ring-cd"
+                    id="cd-ring"
+                    cx="100"
+                    cy="100"
+                    r="90"></circle>
+            </svg>
+            <div class="ring-time" id="cd-display">00:05:00</div>
+        </div>
+
+        <div class="timer-btns">
+            <button class="tbtn tbtn-secondary" id="cd-reset" disabled
+                >Reiniciar</button
+            >
+            <button class="tbtn tbtn-primary" id="cd-toggle">Iniciar</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ── TIMER CARD ── */
+    .timer-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0 24px 24px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ── TABS ── */
+    .timer-tabs {
+        display: flex;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+        margin: 0 -24px;
+        padding: 0 24px;
+    }
+    .tab {
+        flex: 1;
+        background: none;
+        border: none;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-dim);
+        padding: 16px 8px;
+        cursor: pointer;
+        transition: color 0.25s;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        position: relative;
+        z-index: 1;
+    }
+    .tab:hover,
+    .tab.active {
+        color: var(--text);
+    }
+    .tab-indicator {
+        position: absolute;
+        bottom: 0;
+        left: 24px;
+        height: 2px;
+        width: calc(50% - 24px);
+        background: var(--accent);
+        border-radius: 2px 2px 0 0;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+    }
+
+    /* ── PANELS ── */
+    .timer-panel {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding-top: 28px;
+    }
+    .timer-panel.active {
+        display: flex;
+    }
+
+    /* ── SVG RING ── */
+    .ring-wrapper {
+        position: relative;
+        width: 200px;
+        height: 200px;
+    }
+    .ring {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+    }
+    .ring-bg {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.05);
+        stroke-width: 6;
+    }
+    .ring-progress {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-dasharray: 565.49; /* 2πr = 2·π·90 */
+        stroke-dashoffset: 565.49;
+        transition: stroke-dashoffset 0.15s linear;
+        filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.4));
+    }
+    .ring-cd {
+        stroke: #7c3aed;
+    }
+
+    .ring-time {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+    }
+    .cs {
+        font-size: 1.1rem;
+        opacity: 0.5;
+        margin-left: 2px;
+    }
+
+    /* ── BUTTONS ── */
+    .timer-btns {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+    }
+    .tbtn {
+        flex: 1;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 14px 20px;
+        cursor: pointer;
+        transition:
+            background 0.2s,
+            transform 0.1s,
+            box-shadow 0.2s,
+            opacity 0.2s;
+    }
+    .tbtn:active {
+        transform: scale(0.97);
+    }
+    .tbtn:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+    .tbtn:disabled:active {
+        transform: none;
+    }
+
+    .tbtn-primary {
+        background: linear-gradient(135deg, #7c3aed, #4a3fdb);
+        color: #fff;
+        box-shadow: 0 4px 20px rgba(124, 58, 237, 0.35);
+    }
+    .tbtn-primary:hover:not(:disabled) {
+        box-shadow: 0 6px 28px rgba(124, 58, 237, 0.5);
+    }
+
+    .tbtn-secondary {
+        background: var(--func-bg);
+        color: var(--text);
+    }
+    .tbtn-secondary:hover:not(:disabled) {
+        background: var(--func-hover);
+    }
+
+    /* ── COUNTDOWN INPUTS ── */
+    .cd-input-wrapper {
+        padding: 8px 0 4px;
+    }
+    .cd-inputs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .cd-field {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+    .cd-arrow {
+        background: none;
+        border: none;
+        color: var(--text-dim);
+        font-size: 0.7rem;
+        cursor: pointer;
+        padding: 4px 12px;
+        border-radius: 6px;
+        transition:
+            background 0.15s,
+            color 0.15s;
+    }
+    .cd-arrow:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+    }
+
+    .cd-val {
+        width: 56px;
+        text-align: center;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 1.6rem;
+        font-weight: 700;
+        padding: 10px 4px;
+        -moz-appearance: textfield;
+        font-variant-numeric: tabular-nums;
+    }
+    .cd-val::-webkit-inner-spin-button,
+    .cd-val::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .cd-val:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.25);
+    }
+
+    .cd-sep {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-dim);
+        padding: 0 2px;
+        align-self: center;
+    }
+    .cd-label {
+        font-size: 0.65rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    /* ── ALARM FLASH ── */
+    @keyframes alarm-flash {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.3;
+        }
+    }
+    .timer-card.alarm {
+        border-color: rgba(239, 68, 68, 0.6);
+        box-shadow: 0 0 40px rgba(239, 68, 68, 0.25);
+    }
+    .timer-card.alarm .ring-cd {
+        stroke: #ef4444;
+        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.6));
+    }
+    .timer-card.alarm .cd-running-wrapper .ring-time {
+        animation: alarm-flash 0.7s ease-in-out infinite;
+        color: #ef4444;
+    }
+
+    @media (max-width: 400px) {
+        .ring-wrapper {
+            width: 170px;
+            height: 170px;
+        }
+        .ring-time {
+            font-size: 1.6rem;
+        }
+        .cd-val {
+            width: 48px;
+            font-size: 1.3rem;
+            padding: 8px 2px;
+        }
+        .cd-sep {
+            font-size: 1.3rem;
+        }
+    }
+</style>
+
+<script>
+    // ═══════════════════════════════════════
+    //  TABS
+    // ═══════════════════════════════════════
+    const tabs = document.querySelectorAll<HTMLButtonElement>(".tab");
+    const panels = document.querySelectorAll<HTMLElement>(".timer-panel");
+    const indicator = document.getElementById("tab-indicator")!;
+
+    tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => {
+            tabs.forEach((t) => t.classList.remove("active"));
+            panels.forEach((p) => p.classList.remove("active"));
+            tab.classList.add("active");
+            panels[i].classList.add("active");
+            indicator.style.transform = `translateX(${i * 100}%)`;
+        });
+    });
+
+    // ═══════════════════════════════════════
+    //  STOPWATCH
+    // ═══════════════════════════════════════
+    const CIRCUMFERENCE = 2 * Math.PI * 90; // ≈565.49
+
+    const swDisplay = document.getElementById("sw-display")!;
+    const swRing = document.getElementById(
+        "sw-ring",
+    ) as unknown as SVGCircleElement;
+    const swToggle = document.getElementById("sw-toggle") as HTMLButtonElement;
+    const swReset = document.getElementById("sw-reset") as HTMLButtonElement;
+
+    let swRunning = false;
+    let swStart = 0;
+    let swElapsed = 0;
+    let swRaf: number;
+
+    function fmtSW(ms: number) {
+        const totalS = Math.floor(ms / 1000);
+        const m = Math.floor(totalS / 60);
+        const s = totalS % 60;
+        const cs = Math.floor((ms % 1000) / 10);
+        return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}<span class="cs">.${cs.toString().padStart(2, "0")}</span>`;
+    }
+
+    function tickSW() {
+        const now = performance.now();
+        const total = swElapsed + (now - swStart);
+        swDisplay.innerHTML = fmtSW(total);
+
+        // Ring: full rotation every 60s
+        const frac = (total / 60000) % 1;
+        swRing.style.strokeDashoffset = (CIRCUMFERENCE * (1 - frac)).toString();
+
+        swRaf = requestAnimationFrame(tickSW);
+    }
+
+    swToggle.addEventListener("click", () => {
+        if (!swRunning) {
+            swRunning = true;
+            swStart = performance.now();
+            swToggle.textContent = "Pausar";
+            swReset.disabled = false;
+            tickSW();
+        } else {
+            swRunning = false;
+            swElapsed += performance.now() - swStart;
+            cancelAnimationFrame(swRaf);
+            swToggle.textContent = "Reanudar";
+        }
+    });
+
+    swReset.addEventListener("click", () => {
+        swRunning = false;
+        swElapsed = 0;
+        cancelAnimationFrame(swRaf);
+        swDisplay.innerHTML = fmtSW(0);
+        swRing.style.strokeDashoffset = CIRCUMFERENCE.toString();
+        swToggle.textContent = "Iniciar";
+        swReset.disabled = true;
+    });
+
+    // ═══════════════════════════════════════
+    //  COUNTDOWN
+    // ═══════════════════════════════════════
+    const cdInputWrap = document.getElementById("cd-input-wrapper")!;
+    const cdRunWrap = document.getElementById("cd-running-wrapper")!;
+    const cdDisplay = document.getElementById("cd-display")!;
+    const cdRing = document.getElementById(
+        "cd-ring",
+    ) as unknown as SVGCircleElement;
+    const cdToggle = document.getElementById("cd-toggle") as HTMLButtonElement;
+    const cdReset = document.getElementById("cd-reset") as HTMLButtonElement;
+    const cdH = document.getElementById("cd-h") as HTMLInputElement;
+    const cdM = document.getElementById("cd-m") as HTMLInputElement;
+    const cdS = document.getElementById("cd-s") as HTMLInputElement;
+    const timerCard = document.querySelector(".timer-card")!;
+
+    let cdRunning = false;
+    let cdTotalMs = 0;
+    let cdRemaining = 0;
+    let cdStart = 0;
+    let cdRaf: number;
+
+    // Arrow buttons
+    document.querySelectorAll<HTMLButtonElement>(".cd-arrow").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const field = document.getElementById(
+                btn.dataset.field!,
+            ) as HTMLInputElement;
+            const max = parseInt(field.max);
+            let val = parseInt(field.value) || 0;
+            val += btn.dataset.dir === "up" ? 1 : -1;
+            if (val < 0) val = max;
+            if (val > max) val = 0;
+            field.value = val.toString();
+        });
+    });
+
+    function getTotalMs() {
+        return (
+            ((parseInt(cdH.value) || 0) * 3600 +
+                (parseInt(cdM.value) || 0) * 60 +
+                (parseInt(cdS.value) || 0)) *
+            1000
+        );
+    }
+
+    function fmtCD(ms: number) {
+        if (ms < 0) ms = 0;
+        const totalS = Math.ceil(ms / 1000);
+        const h = Math.floor(totalS / 3600);
+        const m = Math.floor((totalS % 3600) / 60);
+        const s = totalS % 60;
+        return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    }
+
+    function tickCD() {
+        const now = performance.now();
+        const elapsed = now - cdStart;
+        cdRemaining = cdTotalMs - elapsed;
+
+        if (cdRemaining <= 0) {
+            cdRemaining = 0;
+            cdRunning = false;
+            cancelAnimationFrame(cdRaf);
+            cdDisplay.textContent = "00:00:00";
+            cdRing.style.strokeDashoffset = CIRCUMFERENCE.toString();
+            cdToggle.textContent = "Iniciar";
+            timerCard.classList.add("alarm");
+            return;
+        }
+
+        cdDisplay.textContent = fmtCD(cdRemaining);
+        const frac = cdRemaining / cdTotalMs;
+        cdRing.style.strokeDashoffset = (CIRCUMFERENCE * (1 - frac)).toString();
+
+        cdRaf = requestAnimationFrame(tickCD);
+    }
+
+    cdToggle.addEventListener("click", () => {
+        timerCard.classList.remove("alarm");
+
+        if (!cdRunning) {
+            // Starting or resuming
+            if (cdRemaining <= 0) {
+                cdTotalMs = getTotalMs();
+                if (cdTotalMs <= 0) return; // nothing to count
+                cdRemaining = cdTotalMs;
+            }
+
+            cdRunning = true;
+            cdStart = performance.now() - (cdTotalMs - cdRemaining);
+            cdToggle.textContent = "Pausar";
+            cdReset.disabled = false;
+
+            // Switch to running view
+            cdInputWrap.style.display = "none";
+            cdRunWrap.style.display = "";
+
+            tickCD();
+        } else {
+            cdRunning = false;
+            cancelAnimationFrame(cdRaf);
+            cdToggle.textContent = "Reanudar";
+        }
+    });
+
+    cdReset.addEventListener("click", () => {
+        cdRunning = false;
+        cdRemaining = 0;
+        cancelAnimationFrame(cdRaf);
+        timerCard.classList.remove("alarm");
+
+        cdInputWrap.style.display = "";
+        cdRunWrap.style.display = "none";
+        cdDisplay.textContent = "00:00:00";
+        cdRing.style.strokeDashoffset = CIRCUMFERENCE.toString();
+        cdToggle.textContent = "Iniciar";
+        cdReset.disabled = true;
+    });
+</script>

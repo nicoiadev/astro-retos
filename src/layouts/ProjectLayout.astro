@@ -1,16 +1,16 @@
 ---
 // ProjectLayout.astro — Layout para la vista de un reto individual
-import '../styles/global.css';
+import "@/styles/global.css";
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = '' } = Astro.props;
+const { title, description = "" } = Astro.props;
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -19,7 +19,10 @@ const { title, description = '' } = Astro.props;
     <meta name="description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
@@ -58,7 +61,9 @@ const { title, description = '' } = Astro.props;
     font-size: 0.88rem;
     transition: color 0.2s;
   }
-  .back-btn:hover { color: var(--text); }
+  .back-btn:hover {
+    color: var(--text);
+  }
 
   .project-title {
     font-size: 0.9rem;
